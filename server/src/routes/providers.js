@@ -23,7 +23,7 @@ const BulkEnableSchema = z.object({ enabled: z.boolean() });
 export const providersRouter = new Hono();
 providersRouter.use("*", ensureSession, requireRole("admin"));
 
-const DISABLED_BY_DEFAULT = new Set(["openrouter", "replicate"]);
+const DISABLED_BY_DEFAULT = new Set(["openrouter", "replicate", "pixelrouter"]);
 
 function getDefaultEnabledForProvider(providerName, fallbackEnabled) {
   return DISABLED_BY_DEFAULT.has(providerName) ? false : fallbackEnabled;
@@ -241,6 +241,25 @@ const MODEL_FETCHERS = {
   lmstudio: (url) => fetchOpenAICompatibleModels(url, "LM Studio"),
   "llama-cpp": (url) => fetchOpenAICompatibleModels(url, "llama.cpp server"),
   llamafile: (url) => fetchOpenAICompatibleModels(url, "llamafile server"),
+  pixelrouter: async (_baseUrl, apiKey) => {
+    if (!/^pr_(?:test_[a-f0-9]{48}|live_[a-f0-9]{64})$/.test(apiKey?.trim() ?? ""))
+      throw new Error("Invalid Pixel Router key format");
+    return [
+      {
+        model_id: "pixelrouter/auto",
+        display_name: "Pixel Router Auto",
+        model_type: "image",
+        output_modalities: ["image"],
+        enabled: false,
+        metadata: {
+          supports_image_to_image: false,
+          supports_vision: false,
+          supports_tools: false,
+          supports_streaming: false,
+        },
+      },
+    ];
+  },
   replicate: (_baseUrl, apiKey) => fetchReplicateImageModels(apiKey),
 };
 

@@ -5,6 +5,8 @@ import {
   downloadImage,
 } from "./imageGeneration.js";
 
+import { pixelRouter, downloadMedia } from "./pixelrouter.js";
+
 function toDataUrl(reference) {
   return `data:${reference.mimeType};base64,${reference.buffer.toString("base64")}`;
 }
@@ -13,6 +15,19 @@ export async function generateImageForProvider(providerName, apiKey, options) {
   const { prompt, aspectRatio, model, baseUrl, references } = options;
 
   switch (providerName) {
+    case "pixelrouter": {
+      if (references?.length) throw new Error("Pixel Router currently supports text only");
+      if (!apiKey) throw new Error("Pixel Router requires a configured key");
+      const output = await pixelRouter(apiKey.trim()).generate({
+        type: "image",
+        model: model.replace(/^pixelrouter\//, ""),
+        prompt,
+        aspect_ratio: aspectRatio || "1:1",
+      });
+      const { buffer, mimeType } = await downloadMedia(output.url, "image");
+      return { buffer, mimeType };
+    }
+
     case "replicate":
       return generateWithReplicate(apiKey, { prompt, aspectRatio, model, references });
 

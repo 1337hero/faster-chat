@@ -345,3 +345,9 @@ If Faster Chat helps you take control of your AI conversations, consider giving 
   <strong>Built with ❤️ by <a href="https://github.com/1337hero" target="_blank">1337Hero</a> for developers who value privacy, speed, and control.</strong><br>
   <sub>No tracking. No analytics. Just fast, local-first AI conversations.</sub>
 </p>
+
+## Optional Pixel Router image generation
+
+Add Pixel Router in the admin providers screen and enable Pixel Router Auto. Supply a sandbox key to return saved samples. Set PIXELROUTER_MAX_USD on the server before using live keys. This is a per-image cap and the gallery can request several images.
+
+Sandbox keys return saved samples. Live calls send the prompt to Pixel Router and its selected provider. Set `PIXELROUTER_MAX_USD` to a positive USD limit per output before using a live key. Check job activity before retrying an interrupted request.
